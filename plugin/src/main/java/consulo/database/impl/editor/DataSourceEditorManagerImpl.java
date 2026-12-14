@@ -48,6 +48,6 @@ public class DataSourceEditorManagerImpl implements DataSourceEditorManager
 	{
 		VirtualFile file = DataSourceVirtualFileSystem.getInstance().createFile(dataSource, dbName, childId);
 
-		FileEditorManager.getInstance(myProject).openFile(file, true);
+		FileEditorManager.getInstance(myProject).openFileAsync(file, true);
 	}
 }

@@ -16,6 +16,10 @@
 
 package consulo.database.impl.editor;
 
+import org.jspecify.annotations.Nullable;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.fileEditor.FileEditorRequest;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.dumb.DumbAware;
 import consulo.fileEditor.FileEditor;
@@ -31,19 +35,20 @@ import jakarta.annotation.Nonnull;
  * @since 2020-08-19
  */
 @ExtensionImpl
-public class DataSourceFileEditorProvider implements FileEditorProvider, DumbAware
+public class DataSourceFileEditorProvider implements FileEditorProvider<FileEditorRequest<DataSourceVirtualFile>>, DumbAware
 {
 	@Override
-	public boolean accept(@Nonnull Project project, @Nonnull VirtualFile file)
+	public Coroutine<FileEditorRequest<VirtualFile>, @Nullable FileEditorRequest<DataSourceVirtualFile>> acceptAsync()
 	{
-		return file instanceof DataSourceVirtualFile;
+		return FileEditorProvider.acceptFile(DataSourceVirtualFile.class);
 	}
 
 	@Nonnull
 	@Override
-	public FileEditor createEditor(@Nonnull Project project, @Nonnull VirtualFile file)
+	@RequiredUIAccess
+	public FileEditor create(@Nonnull FileEditorRequest<DataSourceVirtualFile> request)
 	{
-		return new DataSourceFileEditor(project, (DataSourceVirtualFile) file);
+		return new DataSourceFileEditor(request.project(), request.file());
 	}
 
 	@Nonnull
