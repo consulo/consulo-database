@@ -21,7 +21,12 @@ import consulo.application.progress.ProgressIndicator;
 import consulo.component.ProcessCanceledException;
 import consulo.database.datasource.configurable.GenericPropertyKeys;
 import consulo.database.datasource.jdbc.provider.JdbcDataSourceProvider;
-import consulo.database.datasource.jdbc.provider.impl.*;
+import consulo.database.datasource.jdbc.provider.impl.JdbcDatabaseState;
+import consulo.database.datasource.jdbc.provider.impl.JdbcPrimaryKeyState;
+import consulo.database.datasource.jdbc.provider.impl.JdbcState;
+import consulo.database.datasource.jdbc.provider.impl.JdbcTableColumState;
+import consulo.database.datasource.jdbc.provider.impl.JdbcTableState;
+import consulo.database.datasource.jdbc.provider.impl.JdbcTablesState;
 import consulo.database.datasource.model.DataSource;
 import consulo.database.datasource.transport.DataSourceTransport;
 import consulo.database.datasource.transport.DataSourceTransportManager;
@@ -35,7 +40,7 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.concurrent.AsyncResult;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableConsumer;
+import consulo.util.lang.function.ThrowingConsumer;
 import jakarta.annotation.Nonnull;
 import org.apache.thrift.TException;
 import org.jspecify.annotations.Nullable;
@@ -62,9 +67,9 @@ public class DefaultJdbcDataSourceTransport implements DataSourceTransport<JdbcS
         return dataSource.getProvider() instanceof JdbcDataSourceProvider;
     }
 
-    private <T> void safeCall(@Nonnull ProgressIndicator indicator, @Nonnull DataSource dataSource, @Nonnull AsyncResult<T> result, @Nonnull ThrowableConsumer<JdbcSession, Throwable> sessionConsumer) {
+    private <T> void safeCall(@Nonnull ProgressIndicator indicator, @Nonnull DataSource dataSource, @Nonnull AsyncResult<T> result, @Nonnull ThrowingConsumer<JdbcSession, Throwable> sessionConsumer) {
         try (JdbcSession session = new JdbcSession(indicator, dataSource)) {
-            sessionConsumer.consume(session);
+            sessionConsumer.acceptWithException(session);
         }
         catch (ProcessCanceledException e) {
             result.rejectWithThrowable(e);
